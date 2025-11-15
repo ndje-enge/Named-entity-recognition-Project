@@ -4,6 +4,10 @@ This work is part of a school project in collaboration with the CNAM (Conservato
 
 This work demonstrates and compares Named Entity Recognition (NER) in French and English using spaCy and CamemBERT models. It includes Wikipedia text extraction, entity detection, and entity comparison between models.
 
+## NER Visualization
+
+![Named Entity Recognition Visualization](Visu%20NER.png)
+
 ## Features
 
 - **Wikipedia Text Extraction:**  
