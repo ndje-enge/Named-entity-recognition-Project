@@ -1,0 +1,9 @@
+spacy==3.7.5
+numpy<2
+pandas<2.3
+transformers<4.46
+torch
+sentencepiece
+requests
+beautifulsoup4
+notebook

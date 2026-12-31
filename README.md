@@ -1,71 +1,53 @@
-# Named Entity Recognition (NER) with spaCy and CamemBERT
+# Finding people, places and dates in historical texts
 
-This work is part of a school project in collaboration with the CNAM (Conservatoire national des arts et métiers). The goal was to explore NER in historical texts allowing fast interpretation by historians. 
+The CNAM (Conservatoire national des arts et métiers) wants to build a database of historical people and their relations from archives. The first step is to find who is mentioned in a text, where and when. This group project, made in partnership with the CNAM, compares two tools for this task: spaCy and CamemBERT.
 
-This work demonstrates and compares Named Entity Recognition (NER) in French and English using spaCy and CamemBERT models. It includes Wikipedia text extraction, entity detection, and entity comparison between models.
+![Entities found by CamemBERT](Visu%20NER.png)
 
-## NER Visualization
+## Result
 
-![Named Entity Recognition Visualization](Visu%20NER.png)
+The tools are tested on the French Wikipedia page on Henri IV. In 13 paragraphs, the 110 expected entities were marked to serve as a reference.
 
-## Features
+| Method | Precision | Recall | F1 |
+|--------|-----------|--------|----|
+| spaCy, small model | 0.82 | 0.69 | 0.75 |
+| spaCy, large model | 0.85 | 0.70 | 0.77 |
+| CamemBERT | 0.86 | 0.94 | 0.90 |
+| People and places from spaCy, dates from CamemBERT | 0.86 | 0.85 | 0.86 |
+| CamemBERT completed by spaCy | 0.85 | 0.94 | 0.89 |
 
-- **Wikipedia Text Extraction:**  
-  Automatically fetches and cleans text from Wikipedia pages (English and French) using `requests` and `BeautifulSoup`.
+CamemBERT alone is the best choice here. Combining it with spaCy does not help, because spaCy finds almost nothing that CamemBERT missed.
 
-- **NER with spaCy:**  
-  Supports both English (`en_core_web_sm`,`en_core_web_lg`) and French (`fr_core_news_sm`, `fr_core_news_lg`) models.  
-  Detects and displays entities, with a focus on extracting all PERSON entities.
+## Choices
 
-- **NER with CamemBERT:**  
-  Uses the HuggingFace `Jean-Baptiste/camembert-ner-with-dates` model for advanced French NER.
+spaCy: it is fast and runs on any computer, which matters for large archives. Its French models do not find dates.
 
-- **Entity Comparison:**  
-  Provides code to compare and combine results from spaCy and CamemBERT.
+CamemBERT: it is trained on French, and the version used here also finds dates, which are essential to historians. It is slower and heavier.
 
-## File Overview
+Combining by position: the first version paired the entities of the two models in their order of appearance. As the models do not find the same entities, the pairs were wrong. They are now matched by their position in the text.
 
-- **SpacyWIKI.ipynb:**  
-  - Fetches and cleans Wikipedia text in English and French.
-  - Runs NER with various spaCy models.
-  - Extracts and counts PERSON entities.
+A marked reference: counting the entities does not say if they are right. The passage in `reference.txt` is short, but it shows which errors each model makes. For example, CamemBERT often takes the word "roi" alone for a person.
 
-- **Spacy combined with Camembert.ipynb:**  
-  - Runs spaCy and CamemBERT NER on a local text file (`dataset.txt`).
-  - Compares and merges entity results from both models.
+## Files
 
-- **dataset.txt:**  
-  - Local text file used for NER experiments.
+- `Spacy combined with Camembert.ipynb`: the comparison above
+- `SpacyWIKI.ipynb`: small and large spaCy models, in French and English
+- `entities.py`: functions shared by the notebooks
+- `reference.txt`: the marked passage
+- `camembert_entities.csv`: saved results of CamemBERT, to avoid downloading the model
+- `Presentation.pptx`: presentation of the project
 
-## Installation
-
-Install the required dependencies:
+## Running it
 
 ```bash
-pip install spacy transformers torch sentencepiece beautifulsoup4 requests protobuf==3.20.3
-python -m spacy download en_core_web_sm
-python -m spacy download en_core_web_lg
+pip install -r requirements.txt
 python -m spacy download fr_core_news_sm
 python -m spacy download fr_core_news_lg
+python -m spacy download en_core_web_sm
+python -m spacy download en_core_web_lg
+jupyter notebook
 ```
 
-## Usage
+## Limits
 
-1. **Wikipedia NER (English & French):**  
-   Open `SpacyWIKI.ipynb` and run the cells to:
-   - Download and clean Wikipedia text.
-   - Run NER with spaCy.
-   - Extract and count PERSON entities.
-
-2. **NER on Local Text (French):**  
-   Place your text in `dataset.txt`.  
-   Open `Spacy combined with Camembert.ipynb` to:
-   - Run spaCy and CamemBERT NER.
-   - Compare and merge entity results.
-
-
-## Notes
-
-- Designed for use in Jupyter or VS Code notebooks.
-- CamemBERT model is loaded from HuggingFace: `Jean-Baptiste/camembert-ner-with-dates`.
-- For entity visualization, use `spacy.displacy.render`.
+The reference covers one modern text and was not checked by a historian. Real archives have old spelling and scanning errors, and would be harder. The next step is to link the names to the right person: "Henri", "Henri IV" and "Henri de Navarre" are the same man.
